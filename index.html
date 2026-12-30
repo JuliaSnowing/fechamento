@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fechamento</title>
+<meta name="claude:search" content="Aplicativo de celular em português para registrar o fechamento de uma loja ou café. A pessoa marca cada item da lista uma vez, por toque, voz ou texto, recebe uma palavra divertida por item e encerra com um registro só de leitura. Lista editável, funciona offline, fundo suave e botão verde calmo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Conferir uma vez, registrar e ir embora.">
+<meta name="theme-color" content="#eef2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131a16" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2ec,#131a16);--card:light-dark(#fff,#1e2822);--ink:light-dark(#17211b,#ecf2ed);
+--soft:light-dark(#4b5a50,#b3c2b8);--line:light-dark(#7d8c82,#718277);--hair:light-dark(#d3dbd4,#324038);
+--go:light-dark(#2b6a4c,#93d3b1);--goink:light-dark(#fff,#0c2015);--tint:light-dark(#dcebe1,#24392d);
+--note:light-dark(#f6eac5,#443a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:34px;line-height:1.1;font-weight:700}h2{font-size:21px;line-height:1.25}
+#app{height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;
+padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--card);padding:10px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.985)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+.go{background:var(--go);color:var(--goink);border-color:var(--go);width:100%;min-height:80px;font-size:24px;font-weight:700}
+.link{background:none;border:0;font-weight:500;color:var(--soft);text-decoration:underline;text-underline-offset:5px;min-height:52px;padding:8px 10px}
+.row{display:flex;gap:14px}.row>*{flex:1}
+.stack{display:grid;gap:14px}
+.soft{color:var(--soft)}.small{font-size:16px}
+.grow{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.top .link{margin-left:-10px}
+.bar{height:8px;border-radius:9px;background:var(--hair);overflow:hidden;margin:2px 0 10px;flex:none}.bar i{display:block;height:100%;background:var(--go)}
+svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
+.list li{border-bottom:1px solid var(--hair)}
+.it{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:10px 8px;min-height:58px;border:0;border-radius:0;background:none;font-weight:500}
+.it span{flex:1}.it small{display:block;font-size:15px;font-weight:400;color:var(--soft)}
+.it.now{background:var(--tint);border-radius:12px;font-weight:700}
+.it.ok svg{color:var(--go)}
+.now-box{padding:14px 0 12px;flex:none}
+.now-box h1{margin-bottom:4px}
+.strip{flex:none;min-height:60px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.strip.on{background:var(--tint);border-radius:16px;padding:4px 6px 4px 14px}
+.strip span{flex:1;line-height:1.25}.strip b{font-size:21px}
+.strip button{flex:none;background:none;min-height:52px;border-color:var(--go)}
+.parts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}.parts button{flex:1 1 40%}
+.warn{background:var(--note);border-radius:14px;padding:12px 14px;margin-bottom:10px;flex:none}
+dialog{border:0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink)}
+dialog:focus-visible{outline:0}
+dialog::backdrop{background:#0008}
+input,textarea,select{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;min-height:56px}
+label{display:grid;gap:6px;font-weight:600}
+.edit{display:grid;grid-template-columns:1fr 52px 52px;gap:8px;align-items:center;padding:10px 0}
+.edit .mv{padding:0;min-height:52px;border-width:1px}
+.edit .nm{border:0;background:none;text-align:left;padding:4px 0;min-height:52px}
+.edit small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.sw{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.end{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.rec li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}.rec small{display:block;color:var(--soft);font-size:16px}
+details{margin-top:22px}summary{min-height:52px;display:flex;align-items:center;color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+@media(max-height:640px){.go{min-height:68px}h1{font-size:29px}.now-box{padding:8px 0}.strip{margin-bottom:8px}.row,.stack{gap:10px}
+.list.grow{min-height:62px}.strip:not(.on){display:none}.strip.on{position:fixed;top:calc(8px + env(safe-area-inset-top));left:14px;right:14px;margin:0;z-index:1;box-shadow:0 0 0 2px var(--go)}
+.now-box p{font-size:16px;line-height:1.3}.parts{gap:8px;margin-bottom:10px}.parts button{flex-basis:28%;padding:6px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="sheet" tabindex="-1"></dialog>
+<script>
+{
+'use strict';
+const KEY='fechamento.v1', DIAS=7, DESFAZER=8000;
+const $=s=>document.querySelector(s), app=$('#app'), sheet=$('#sheet');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const IC={ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>',
+ no:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>',
+ half:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2v20" /><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>',
+ dn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg>'};
+const PALAVRAS=('melancia foguete pinguim girafa abacaxi guitarra dinossauro pipoca balão tucano cacto submarino trampolim pandeiro '+
+'jacaré brigadeiro telescópio capivara guarda-chuva sorvete polvo tambor marshmallow canguru bicicleta coruja paraquedas goiaba robô '+
+'flamingo pirulito violino tartaruga panqueca astronauta papagaio cogumelo skate baleia berimbau jujuba esquilo carrossel maracujá '+
+'dragão bumerangue pijama ouriço cachecol trombone pitanga unicórnio lanterna rinoceronte coxinha hipopótamo patinete girassol '+
+'cometa lhama tangerina iglu saxofone caranguejo pião camaleão biscoito vulcão zebra bússola jabuticaba gaivota locomotiva '+
+'elefante algodão-doce sanfona preguiça picolé castelo joaninha canoa tamanduá meteoro chocalho avestruz carambola pirata '+
+'golfinho almofada morcego espantalho cambalhota pamonha lagosta caleidoscópio beterraba suricato chafariz arara xilofone '+
+'gelatina helicóptero ornitorrinco catavento quindim pantufa lontra bambolê planeta rabanete vaga-lume tapioca pelicano '+
+'ampulheta cenoura mamute ioiô farofa cavalo-marinho tobogã cupcake arco-íris crocodilo piano empada nuvem raposa peteca').split(' ');
+
+/* ---------- lista inicial ---------- */
+const it=(id,name,parts=[],o={})=>({id,name,parts,on:true,...o});
+const listaInicial=()=>[
+ it('porta-direita','Porta direita',['cadeado','tranca']),
+ it('porta-esquerda','Porta esquerda',['cadeado','tranca']),
+ it('esplanada','Esplanada',['ponta direita','ponta esquerda','meio']),
+ it('torradeira','Tomada da torradeira'),it('cafe','Máquina de café'),it('louca','Louça'),
+ it('banheiro','Banheiro'),it('aquecedor','Aquecedor'),
+ it('pisca','Pisca-pisca',[],{saz:true}),it('pinheiro','Pinheiro',[],{saz:true}),it('lixo','Lixo'),
+ ...[['gas','Gás'],['torneiras','Torneiras'],['caixa','Caixa e valores'],['janelas','Janelas'],['alarme','Alarme'],['forno','Forno'],
+  ['lava-louca','Máquina de lavar louça'],['musica','Música/TV'],['carregadores','Carregadores'],['chaves','Chaves comigo']].map(([i,n])=>it(i,n,[],{on:false,sug:true})),
+ it('frio','Frigoríficos e arcas',[],{on:false,sug:true,hint:'Confirmar que ficam LIGADOS e fechados'}),
+ it('porta-final','Porta final',[],{last:true})];
+
+/* ---------- dados ---------- */
+let db, aviso='', view='inicio', undo=null, undoT=0, lastTap=0, recDay=null;
+const novo=()=>({v:1,cfg:{palavras:true,vira:5,vozOk:false},lista:listaInicial(),atual:null,hist:[]});
+function carregar(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch{aviso='Este navegador não deixa o app guardar dados. Os toques não serão registrados.'}
+  if(!raw)return novo();
+  try{const d=JSON.parse(raw);if(d.v!==1||!Array.isArray(d.lista)||!Array.isArray(d.hist))throw 0;return d}
+  catch{try{localStorage.setItem(KEY+'.danificado',raw)}catch{}aviso='Não consegui ler os dados guardados. O app começou de novo com a lista inicial.';return novo()}
+}
+/* Só muda o que aparece na tela depois de gravar e reler. */
+function gravar(mudar){
+  const c=JSON.parse(JSON.stringify(db));mudar(c);
+  try{const s=JSON.stringify(c);localStorage.setItem(KEY,s);if(localStorage.getItem(KEY)!==s)throw 0}
+  catch{aviso='Não consegui salvar. Este último toque não foi registrado. Tente de novo; se continuar, libere espaço no celular.';render();return false}
+  db=c;aviso='';return true;
+}
+const dois=n=>String(n).padStart(2,'0');
+const hora=(d=new Date())=>dois(d.getHours())+':'+dois(d.getMinutes());
+const iso=d=>d.getFullYear()+'-'+dois(d.getMonth()+1)+'-'+dois(d.getDate());
+function dia(vira,menos=0){const d=new Date();const antes=d.getHours()<vira;d.setHours(12,0,0,0);d.setDate(d.getDate()-(antes?1:0)-menos);return iso(d)}
+const porExtenso=s=>{const[a,m,d]=s.split('-');const t=new Date(+a,m-1,+d,12).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
+const completo=i=>i.parts.length?i.parts.every(p=>p.h):!!i.h;
+const comecou=i=>i.parts.some(p=>p.h);
+const falta=i=>i.parts.filter(p=>!p.h);
+const pend=r=>r.itens.filter(i=>!completo(i));
+const guardarHist=(c,r)=>{c.hist.push(r);const lim=dia(c.cfg.vira,DIAS-1);c.hist=c.hist.filter(x=>x.dia>=lim)};
+const fechado=()=>db.hist[db.hist.length-1];
+
+/* O dia virou: o fechamento aberto vai para o registro e o próximo começa limpo. */
+function virouDia(){
+  const a=db.atual;if(!a||dia(a.vira)<=a.dia)return false;
+  const inc=pend(a).length;
+  if(!gravar(c=>{const r=c.atual;c.atual=null;guardarHist(c,r)}))return true;
+  soltarDesfazer();if(sheet.open)sheet.close();view='inicio';
+  aviso='O dia de trabalho virou às '+dois(a.vira)+':00. O fechamento anterior ficou no registro como '+(inc?'incompleto.':'completo.');
+  render();return true;
+}
+function palavra(c){
+  if(!c.cfg.palavras)return null;
+  const usadas=new Set();for(const r of[...c.hist,c.atual])if(r&&r.dia===c.atual.dia)for(const i of r.itens)if(i.w)usadas.add(i.w);
+  const l=PALAVRAS.filter(p=>!usadas.has(p));const f=l.length?l:PALAVRAS;
+  return f[crypto.getRandomValues(new Uint32Array(1))[0]%f.length];
+}
+/* Próximo: segue a lista; os adiados voltam uma vez antes da porta final; depois, conferência. */
+function avancar(a){
+  const n=a.itens.length,i0=Math.max(0,a.itens.findIndex(i=>i.id===a.cur));
+  const ordem=a.itens.map((_,k)=>a.itens[(i0+1+k)%n]).filter(i=>!completo(i));
+  const meio=ordem.filter(i=>!i.last),fim=ordem.filter(i=>i.last&&!i.pulos);
+  const p=meio.find(i=>!i.pulos)||meio.find(i=>i.pulos===1)||fim[0];
+  if(p)a.cur=p.id;else{a.cur=null;a.fase='conferencia'}
+}
+function marcarEm(c,id,partes){
+  const a=c.atual,i=a.itens.find(x=>x.id===id);if(!i||completo(i))return null;
+  const h=hora();
+  if(i.parts.length)for(const p of i.parts){if(!p.h&&(!partes||partes.includes(p.n)))p.h=h}else i.h=h;
+  if(completo(i)){i.h=h;i.w=palavra(c);if(a.fase==='itens'&&a.cur===id)avancar(a)}
+  if(a.fase==='itens'&&!pend(a).length){a.cur=null;a.fase='conferencia'}
+  return i;
+}
+
+/* ---------- ações do fechamento ---------- */
+function soltarDesfazer(){clearTimeout(undoT);undo=null}
+function acao(mudar,texto){
+  if(virouDia())return false;
+  const antes=JSON.stringify({atual:db.atual,hist:db.hist});
+  if(!gravar(mudar))return false;
+  clearTimeout(undoT);undo={antes,texto:texto()};
+  undoT=setTimeout(()=>{undo=null;const s=$('.strip');if(s){s.className='strip';s.innerHTML='';}},DESFAZER);
+  return true;
+}
+const vibrar=()=>{try{navigator.vibrate&&navigator.vibrate(35)}catch{}};
+/* lista de [id, partes|null]; "ouvi" é o texto entendido por voz */
+function marcar(lista,ouvi){
+  let feitos=[];
+  const ok=acao(c=>{feitos=lista.map(([id,p])=>{const i=marcarEm(c,id,p);return i&&{i,p}}).filter(Boolean)},()=>
+    (ouvi?`<small class="soft">Entendi: “${esc(ouvi)}”</small><br>`:'')+feitos.map(({i,p})=>completo(i)
+      ?`Feito: ${esc(i.name)}${i.w?`<br><b>${esc(i.w)}</b>`:''}`:`Feito: ${esc(i.name)}, ${esc((p||[]).join(', '))}`).join('<br>'));
+  if(ok){vibrar();render()}
+  return ok;
+}
+function comecar(){
+  const ativos=db.lista.filter(i=>i.on);if(!ativos.length)return;
+  if(gravar(c=>{c.atual={dia:dia(c.cfg.vira),vira:c.cfg.vira,ini:hora(),fim:null,fase:'itens',notas:[],
+    itens:ativos.map(i=>({id:i.id,name:i.name,hint:i.hint||'',last:!!i.last,parts:i.parts.map(n=>({n,h:null})),h:null,w:null,pulos:0}))};
+    c.atual.cur=(c.atual.itens.find(i=>!i.last)||c.atual.itens[0]).id})){
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch{}
+    ir('fechar')}
+}
+function encerrar(nota){
+  if(acao(c=>{const r=c.atual;if(nota)r.notas.push({t:nota,h:hora()});r.fim=hora();r.fase='fim';c.atual=null;guardarHist(c,r)},()=>'Encerrado')){
+    if(sheet.open)sheet.close();vibrar();view='fim';render()}
+}
+
+/* ---------- telas ---------- */
+function ir(v){
+  if(v!=='fechar')soltarDesfazer();
+  try{if(v!=='inicio'&&view==='inicio')history.pushState({v},'')}catch{}
+  view=v;render();scrollTo(0,0);
+}
+function voltar(){let s=null;try{s=history.state}catch{}if(s&&s.v)history.back();else{soltarDesfazer();view='inicio';render()}}
+addEventListener('popstate',()=>{if(sheet.open)sheet.close();soltarDesfazer();view='inicio';render()});
+const topo=(dir='')=>`<div class="top"><button class="link" data-a="voltar">Início</button><span>${dir}</span></div>`;
+const htmlAviso=()=>aviso?`<p class="warn" role="alert">${esc(aviso)}</p>`:'';
+const htmlDesfazer=()=>`<div class="strip${undo?' on':''}" role="status">${undo?`<span>${undo.texto}</span><button data-a="desfazer">Desfazer</button>`:''}</div>`;
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const pergunta=i=>{const f=falta(i).map(p=>p.n);
+  if(f.length===1)return'Falta: '+f[0]+'.';
+  if(f.length===2)return cap(f[0])+', '+f[1]+' ou os dois?';
+  return cap(f.slice(0,-1).join(', '))+' ou '+f[f.length-1]+'? Pode ser uma, várias ou todas.'};
+
+const T={
+inicio(){
+  const tem=db.lista.some(i=>i.on);
+  return `${htmlAviso()}<div class="end"><h1>Fechamento</h1><p class="soft">Conferir uma vez, registrar e ir embora.</p></div>
+  <div class="stack">${tem||db.atual?'':'<p>A lista está vazia. Ative ou adicione um item em “Editar lista”.</p>'}
+  <button class="go" data-a="${db.atual?'continuar':'comecar'}" ${tem||db.atual?'':'disabled'}>${db.atual?'Continuar fechamento':'Começar fechamento'}</button>
+  <div class="row">${db.hist.length?'<button class="link" data-a="registro">Último registro</button>':''}<button class="link" data-a="editar">Editar lista</button></div></div>`},
+fechar(){
+  const a=db.atual;if(!a){view='inicio';return T.inicio()}
+  if(a.fase==='conferencia')return T.conferencia();
+  const n=a.itens.length,k=n-pend(a).length,i=a.itens.find(x=>x.id===a.cur),f=falta(i);
+  return `${topo(`<b>${k} de ${n}</b>`)}<div class="bar" aria-hidden="true"><i style="width:${k/n*100}%"></i></div>${htmlAviso()}
+  <ul class="list grow">${a.itens.map(x=>{
+    if(completo(x))return`<li><div class="it ok">${IC.ok}<span>${esc(x.name)}<small>Feito às ${x.h}${x.w?' · '+esc(x.w):''}</small></span></div></li>`;
+    const s=comecou(x)?'Falta: '+falta(x).map(p=>p.n).join(', '):x.pulos?'Para depois':'A fazer';
+    return`<li><button class="it${x===i?' now':''}" data-a="escolher" data-id="${esc(x.id)}"${x===i?' aria-current="step"':''}>${comecou(x)?IC.half:IC.no}<span>${esc(x.name)}<small>${esc(s)}</small></span></button></li>`}).join('')}</ul>
+  <div class="now-box"><h1>${esc(i.name)}</h1>${i.hint?`<p>${esc(i.hint)}</p>`:''}${i.parts.length?`<p>${esc(pergunta(i))}</p>`:''}</div>
+  ${htmlDesfazer()}
+  ${f.length>1?`<div class="parts">${f.map(p=>`<button data-a="parte" data-id="${esc(i.id)}" data-p="${esc(p.n)}">${esc(cap(p.n))}</button>`).join('')}</div>`:''}
+  <div class="stack"><button class="go" data-a="fiz" data-id="${esc(i.id)}">${f.length>2?'Fiz todas':f.length===2?'Fiz os dois':f.length===1&&i.parts.length>1?'Fiz: '+esc(f[0].n):'Fiz'}</button>
+  <div class="row"><button data-a="falar">${IC.mic} Falar</button><button data-a="depois">Depois</button></div></div>`},
+conferencia(){
+  const p=pend(db.atual);
+  return `${topo()}${htmlAviso()}<div class="grow">${p.length?`<h2>Ainda falta</h2><ul class="list">${p.flatMap(i=>(i.parts.length?falta(i):[null]).map(x=>
+    `<li class="row" style="align-items:center;padding:12px 0"><span>${esc(i.name)}${x?': '+esc(x.n):''}${i.hint?`<br><small class="soft">${esc(i.hint)}</small>`:''}</span><button style="flex:none" data-a="agora" data-id="${esc(i.id)}"${x?` data-p="${esc(x.n)}"`:''}>Fiz agora</button></li>`)).join('')}</ul>`
+    :`<h2>${IC.ok} Todos os itens estão marcados.</h2>`}</div>
+  ${htmlDesfazer()}<div class="stack"><h1>Esqueceu de alguma coisa?</h1>
+  <button class="go" data-a="encerrar">Não, encerrar</button><button data-a="anotar">Sim, anotar</button></div>`},
+fim(){
+  const r=fechado(),p=pend(r);
+  return `<div class="end">${htmlAviso()}<h1>Fechamento registrado às ${r.fim}.</h1>
+  ${p.length?`<div><p><b>Ficou pendente:</b></p><ul>${p.map(i=>`<li>${esc(i.name)}${i.parts.length?' ('+esc(falta(i).map(x=>x.n).join(', '))+')':''}</li>`).join('')}</ul></div>`:''}</div>
+  ${htmlDesfazer()}<button class="link" data-a="voltar">Início</button>`},
+registro(){
+  const r=(recDay!=null&&db.hist[recDay])||fechado();if(!r){view='inicio';return T.inicio()}
+  const p=pend(r).length,outros=db.hist.map((x,k)=>[x,k]).filter(([x])=>x!==r).reverse();
+  return `${topo()}<div class="grow"><h1>${esc(porExtenso(r.dia))}</h1>
+  <p style="margin:8px 0 10px">${p?IC.half+' Incompleto':IC.ok+' Completo'}${r.fim?' · registrado às '+r.fim:' · sem encerramento'}</p>
+  <ul class="rec">${r.itens.map(i=>`<li>${completo(i)?IC.ok:comecou(i)?IC.half:IC.no}<span><b>${esc(i.name)}</b><small>${i.parts.length?i.parts.map(x=>esc(cap(x.n))+': '+(x.h||'pendente')).join('<br>'):i.h||'Pendente'}${i.w?'<br>Palavra: '+esc(i.w):''}</small></span></li>`).join('')}
+  ${r.notas.map(x=>`<li><span><b>Anotação</b><small>${x.h} · ${esc(x.t)}</small></span></li>`).join('')}</ul>
+  ${outros.length?`<details><summary>Outros dias</summary><div class="stack">${outros.map(([x,k])=>`<button data-a="dia" data-k="${k}">${esc(porExtenso(x.dia))}${x.fim?', '+x.fim:''}</button>`).join('')}</div></details>`:''}</div>`},
+editar(){
+  const on=db.lista.filter(i=>i.on&&!i.last),off=db.lista.filter(i=>!i.on),fim=db.lista.filter(i=>i.on&&i.last);
+  const linha=(i,k,l)=>`<li class="edit"><button class="nm" ${l?'':'style="grid-column:1/-1"'} data-a="item" data-id="${esc(i.id)}">${esc(i.name)}<small>${esc([i.saz&&'sazonal',i.last&&'sempre por último',i.parts.join(', '),i.hint].filter(Boolean).join(' · ')||'sem partes')}</small></button>
+   ${l?`<button class="mv" data-a="subir" data-id="${esc(i.id)}" aria-label="Subir ${esc(i.name)}" ${k?'':'disabled'}>${IC.up}</button><button class="mv" data-a="descer" data-id="${esc(i.id)}" aria-label="Descer ${esc(i.name)}" ${k<l-1?'':'disabled'}>${IC.dn}</button>`:''}</li>`;
+  const desl=i=>`<li class="sw" style="padding:8px 0"><button class="link" style="flex:1;text-align:left;color:var(--ink);text-decoration:none;padding-left:0" data-a="item" data-id="${esc(i.id)}">${esc(i.name)}${i.hint?`<br><small class="soft">${esc(i.hint)}</small>`:''}</button><button data-a="ligar" data-id="${esc(i.id)}" aria-label="Ativar ${esc(i.name)}">Ativar</button></li>`;
+  const des=off.filter(i=>!i.sug),sug=off.filter(i=>i.sug);
+  return `${topo()}${htmlAviso()}<div class="grow"><h1>Editar lista</h1><p class="soft small" style="margin:8px 0 6px">Toque no nome para mudar o item. As mudanças valem a partir do próximo fechamento e não alteram registros antigos.</p>
+  <ul class="list">${on.map((i,k)=>linha(i,k,on.length)).join('')}${fim.map(i=>linha(i)).join('')}</ul>
+  ${des.length?`<h2 style="margin-top:26px">Desativados</h2><ul class="list">${des.map(desl).join('')}</ul>`:''}
+  ${sug.length?`<h2 style="margin-top:26px">Sugestões opcionais</h2><ul class="list">${sug.map(desl).join('')}</ul>`:''}
+  <h2 style="margin:26px 0 12px">Configurações</h2><div class="stack">
+  <label>Palavra divertida em cada item<select id="cfg-palavras"><option value="1">Ligada</option><option value="0" ${db.cfg.palavras?'':'selected'}>Desligada</option></select></label>
+  <label>O dia de trabalho vira às<select id="cfg-vira">${Array.from({length:13},(_,h)=>`<option value="${h}" ${h===db.cfg.vira?'selected':''}>${dois(h)}:00</option>`).join('')}</select></label>
+  <p class="soft small">Os registros ficam só neste celular, pelos últimos ${DIAS} dias. O ditado por voz pode enviar o áudio para servidores do Google ou do fabricante do celular.</p></div></div>
+  <button class="go" style="margin-top:12px" data-a="novo">Adicionar item</button>`}
+};
+let telaAntes='';
+function render(){
+  const g=$('.grow'),y=g?g.scrollTop:0;
+  app.innerHTML=T[view]();
+  const tela=view+(db.atual?db.atual.fase:''),l=$('.grow');
+  if(l&&tela===telaAntes)l.scrollTop=y;
+  const n=$('.it.now');
+  if(n&&l){const a=n.getBoundingClientRect(),b=l.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)l.scrollTop+=a.top-b.top-(b.height-a.height)/2}
+  telaAntes=tela;
+}
+function abrir(html){sheet.innerHTML=`<div class="stack">${html}</div>`;if(!sheet.open)sheet.showModal();sheet.focus()}
+
+/* ---------- entender a fala ---------- */
+const plano=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const VAZIAS=new Set(('a o as os e de da do das dos na no nas nos um uma em com para pra ao que ja eu foi esta estao ta tao agora tambem mais aqui ai la entao so pronto pronta prontos '+
+ 'fiz feito feita feitos feitas fechei fechado fechada fechados fechadas tranquei trancado trancada trancadas desliguei desligado desligada desligados tirei tirado levei limpei limpo limpa lavei lavada lavado '+
+ 'guardei guardado guardada recolhi recolhido recolhida apaguei apagado apagada coloquei coloquei passei terminei acabei conferi ok certo item os dois as duas ambos ambas todas todos tudo completo completa inteira inteiro').split(' '));
+const TODAS=/\b(os dois|as duas|ambos|ambas|todas|todos|tudo|complet[oa]|inteir[oa])\b/;
+const NEGA=/\b(nao|falta|faltou|faltam|esqueci|ainda|depois|nem|sem)\b/;
+const toks=s=>plano(s).split(' ').filter(t=>t&&!VAZIAS.has(t));
+function dist1(a,b){ // no máximo uma letra de diferença
+  if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
+  let x=a.length-1,y=b.length-1;while(x>=i&&y>=i&&a[x]===b[y]){x--;y--}return x-i<1&&y-i<1}
+const igual=(a,b)=>a===b||a+'s'===b||b+'s'===a||(a.length>5&&b.length>5&&dist1(a,b));
+/* Devolve {marcar:[[id,partes]], perguntar:id|null, opcoes:[[id,parte]], ja:[nomes], nega} */
+function entender(texto,a){
+  const f=toks(texto),cheio=plano(texto),r={marcar:[],perguntar:null,opcoes:[],ja:[],nega:NEGA.test(cheio)};
+  const todas=TODAS.test(cheio),tem=t=>f.some(x=>igual(x,t)),nomes=a.itens.map(i=>({i,t:toks(i.name).length?toks(i.name):plano(i.name).split(' ')}));
+  let achados=nomes.filter(n=>n.t.every(tem));
+  achados=achados.filter(n=>!achados.some(m=>m!==n&&m.t.length>n.t.length&&n.t.every(t=>m.t.some(u=>igual(t,u)))));
+  const usados=new Set(),usar=ts=>f.forEach(x=>{if(ts.some(t=>igual(x,t)))usados.add(x)});
+  achados.forEach(n=>usar(n.t));
+  const partesDe=i=>i.parts.filter(p=>{const t=toks(p.n);return t.length?t.every(tem):cheio.includes(plano(p.n))});
+  const cur=a.itens.find(i=>i.id===a.cur);
+  const op=(i,p)=>{if(!completo(i)&&!(p&&p.h)&&!r.opcoes.some(o=>o[0]===i.id&&o[1]===(p?p.n:null)))r.opcoes.push([i.id,p?p.n:null])};
+  // partes ditas sem o nome do item
+  if(!achados.length){
+    const donos=a.itens.map(i=>({i,ps:partesDe(i)})).filter(d=>d.ps.length);
+    donos.forEach(d=>d.ps.forEach(p=>usar(toks(p.n))));
+    const livres=donos.filter(d=>d.ps.some(p=>!p.h));
+    const d=livres.find(x=>x.i===cur)||(livres.length===1&&donos.length===1?livres[0]:null);
+    if(d)r.marcar.push([d.i.id,d.ps.filter(p=>!p.h).map(p=>p.n)]);
+    else if(livres.length)livres.forEach(x=>x.ps.forEach(p=>op(x.i,p)));
+    else if(donos.length)r.ja.push(...donos.map(x=>x.i.name));
+  }
+  // itens ditos pelo nome
+  const varios=achados.filter(n=>n.i.parts.length).length>1;
+  for(const{i}of achados){
+    const ps=partesDe(i);ps.forEach(p=>usar(toks(p.n)));
+    if(completo(i)){r.ja.push(i.name);continue}
+    if(!i.parts.length)r.marcar.push([i.id,null]);
+    else if(varios)r.perguntar=r.perguntar||i.id;
+    else if(ps.length){const n=ps.filter(p=>!p.h).map(p=>p.n);n.length?r.marcar.push([i.id,n]):r.ja.push(i.name+' ('+ps.map(p=>p.n).join(', ')+')')}
+    else if(todas&&achados.length===1)r.marcar.push([i.id,null]);
+    else r.perguntar=r.perguntar||i.id;
+  }
+  // só um pedaço do nome: serve se for único, senão pergunta
+  for(const x of f){
+    if(usados.has(x))continue;
+    const ci=nomes.filter(n=>!achados.includes(n)&&n.t.some(t=>igual(t,x))),cp=[];
+    a.itens.forEach(i=>i.parts.forEach(p=>{if(toks(p.n).some(t=>igual(t,x)))cp.push([i,p])}));
+    if(!ci.length&&!cp.length)continue;
+    usados.add(x);
+    if(ci.length===1&&!cp.length){const i=ci[0].i;
+      if(completo(i))r.ja.push(i.name);
+      else if(i.parts.length)r.perguntar=r.perguntar||i.id;
+      else if(!r.marcar.some(m=>m[0]===i.id))r.marcar.push([i.id,null]);}
+    else{ci.forEach(n=>op(n.i));cp.forEach(([i,p])=>op(i,p));if(!r.opcoes.length)r.ja.push(...ci.map(n=>n.i.name))}
+  }
+  // "fiz", "os dois", sem nome: é o item da tela
+  if(!f.length&&cheio&&!r.nega&&cur){if(!cur.parts.length||todas)r.marcar.push([cur.id,null]);else r.perguntar=cur.id}
+  // palavra desconhecida, ou "desliguei" em algo que fica ligado: confirmar antes de marcar
+  const sobra=f.some(x=>!usados.has(x)),frio=/deslig/.test(cheio)&&r.marcar.some(m=>a.itens.find(i=>i.id===m[0]).hint);
+  if((sobra||frio)&&r.marcar.length){r.marcar.forEach(([id,ps])=>{const i=a.itens.find(z=>z.id===id);ps?ps.forEach(n=>op(i,i.parts.find(p=>p.n===n))):op(i)});r.marcar=[]}
+  r.ja=[...new Set(r.ja)];
+  if(r.nega){r.marcar=[];r.opcoes=[];r.perguntar=null}
+  return r;
+}
+function ouvido(texto){
+  texto=texto.trim();if(!texto)return;
+  if(virouDia())return;
+  const a=db.atual;if(!a||a.fase!=='itens')return;
+  const r=entender(texto,a);
+  const diz=`<h2>Entendi: “${esc(texto)}”</h2>`;
+  if(r.nega)return folhaVoz(diz+'<p>Não marquei nada.</p>');
+  if(!r.marcar.length&&!r.opcoes.length&&!r.perguntar)
+    return folhaVoz(diz+(r.ja.length?`<p>Já está registrado: ${esc(r.ja.join(', '))}.</p>`:'<p>Não achei esse item na lista. Nada foi marcado.</p>'));
+  if(r.marcar.length&&!marcar(r.marcar,texto)){sheet.close();return}
+  if(r.perguntar&&db.atual.fase==='itens'){if(!gravar(c=>{c.atual.cur=r.perguntar})){sheet.close();return}render()}
+  if(r.opcoes.length){
+    abrir(diz+`<p>${r.opcoes.length>1?'Qual delas?':'É isto?'}</p>`+r.opcoes.map(([id,p])=>{const i=db.atual.itens.find(x=>x.id===id);
+      return`<button data-a="opcao" data-id="${esc(id)}"${p?` data-p="${esc(p)}"`:''} data-t="${esc(texto)}">${esc(i.name)}${p?': '+esc(p):''}${i.hint?`<br><small>${esc(i.hint)}</small>`:''}</button>`}).join('')+'<button class="link" data-a="fecharFolha">Nenhuma, não marcar</button>');
+    return}
+  if(r.perguntar){const i=db.atual.itens.find(x=>x.id===r.perguntar);
+    abrir(diz+`<p>${esc(i.name)}: ${esc(pergunta(i))}</p>`+falta(i).map(p=>`<button data-a="opcao" data-id="${esc(i.id)}" data-p="${esc(p.n)}" data-t="${esc(texto)}">${esc(cap(p.n))}</button>`).join('')+
+     (falta(i).length>1?`<button class="go" data-a="opcao" data-id="${esc(i.id)}" data-t="${esc(texto)}">${falta(i).length>2?'Todas':'Os dois'}</button>`:'')+'<button class="link" data-a="fecharFolha">Não marcar</button>');
+    return}
+  if(sheet.open)sheet.close();
+}
+
+/* ---------- microfone ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+const AVISO_VOZ='O ditado pode enviar o áudio para servidores do Google ou do fabricante do celular.';
+function pararMic(){if(rec){const r=rec;rec=null;r.onresult=r.onerror=r.onend=null;try{r.abort()}catch{}}}
+function folhaVoz(topoHtml,ouvindo){
+  pararMic();
+  abrir(`<div role="status" id="voz-estado">${topoHtml}</div>
+  <form class="stack" id="voz-form"><label for="voz-texto">Escreva, ou use o microfone do teclado</label><input id="voz-texto" autocomplete="off" enterkeyhint="done" placeholder="Ex.: louça"><button>Registrar</button></form>
+  <p class="soft small">${AVISO_VOZ}</p>
+  ${SR&&!ouvindo?`<button class="go" data-a="ouvir">${IC.mic} ${db.cfg.vozOk?'Falar':'Entendi, pode ouvir'}</button>`:''}<button class="link" data-a="fecharFolha">Voltar aos botões</button>`);
+}
+function falar(){
+  if(!SR)return folhaVoz('<h2>O microfone do app não funciona neste navegador.</h2>');
+  if(!db.cfg.vozOk)return folhaVoz('<h2>Antes de falar</h2><p>O app só ouve depois do toque no microfone.</p>');
+  ouvir();
+}
+function ouvir(){
+  if(!db.cfg.vozOk&&!gravar(c=>{c.cfg.vozOk=true})){sheet.close();return}
+  folhaVoz(`<h2>${IC.mic} Ouvindo…</h2><p id="voz-parcial" class="soft">Diga o item. Ex.: “louça”.</p>`,true);
+  const erro={'not-allowed':'O microfone não está permitido. Os botões continuam funcionando.','service-not-allowed':'O ditado não está disponível aqui. Os botões continuam funcionando.',
+   network:'O ditado precisa de internet agora. Os botões continuam funcionando.','no-speech':'Não ouvi nada.','audio-capture':'Não encontrei o microfone. Os botões continuam funcionando.','language-not-supported':'Este celular não tem ditado em português do Brasil.'};
+  const falhou=c=>folhaVoz(`<h2>${erro[c]||'O ditado parou. Os botões continuam funcionando.'}</h2>`);
+  let txt='';
+  try{const r=new SR();rec=r;r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onresult=e=>{const u=e.results[e.results.length-1];txt=u[0].transcript;const p=$('#voz-parcial');if(p)p.textContent='“'+txt+'”';if(u.isFinal){pararMic();ouvido(txt)}};
+    r.onerror=e=>{pararMic();falhou(e.error)};
+    r.onend=()=>{rec=null;txt?ouvido(txt):falhou('no-speech')};
+    r.start()}catch{pararMic();falhou('')}
+}
+sheet.addEventListener('close',pararMic);
+
+/* ---------- editar ---------- */
+function folhaItem(id){
+  const i=db.lista.find(x=>x.id===id);
+  abrir(`<h2>${i?'Mudar item':'Adicionar item'}</h2><form class="stack" id="item-form" data-id="${esc(id||'')}">
+  <label>Nome<input id="item-nome" maxlength="60" autocomplete="off" value="${i?esc(i.name):''}"></label>
+  <label>Partes, separadas por vírgula (opcional)<input id="item-partes" maxlength="200" autocomplete="off" placeholder="Ex.: cadeado, tranca" value="${i?esc(i.parts.join(', ')):''}"></label>
+  <p id="item-erro" role="alert"></p><button class="go">Salvar</button></form>
+  ${i?`<button data-a="${i.on?'desligar':'ligar'}" data-id="${esc(id)}">${i.on?'Desativar':'Ativar'}</button>`:''}<button class="link" data-a="fecharFolha">Cancelar</button>`);
+}
+function mover(id,d){
+  gravar(c=>{const v=c.lista.filter(i=>i.on&&!i.last),k=v.findIndex(i=>i.id===id),o=v[k+d];if(!o)return;
+    const a=c.lista.findIndex(i=>i.id===id),b=c.lista.indexOf(o);[c.lista[a],c.lista[b]]=[c.lista[b],c.lista[a]]})&&render();
+  const b=[...document.querySelectorAll('.mv')].filter(x=>x.dataset.id===id),q=b[d<0?0:1];if(q)(q.disabled?b[d<0?1:0]:q).focus();
+}
+
+/* ---------- toques ---------- */
+const A={
+ comecar,voltar,falar,ouvir,
+ continuar(){if(!virouDia())ir('fechar')},
+ registro(){recDay=null;ir('registro')},editar(){ir('editar')},
+ dia(e){recDay=+e.dataset.k;render();$('.grow').scrollTop=0},
+ escolher(e){if(!virouDia()&&gravar(c=>{c.atual.cur=e.dataset.id}))render()},
+ fiz(e){marcar([[e.dataset.id,null]])},
+ parte(e){marcar([[e.dataset.id,[e.dataset.p]]])},
+ agora(e){marcar([[e.dataset.id,e.dataset.p?[e.dataset.p]:null]])},
+ opcao(e){const id=e.dataset.id,p=e.dataset.p,i=db.atual&&db.atual.itens.find(x=>x.id===id);
+   if(i&&i.parts.length&&!p&&!e.classList.contains('go')){ // escolheu a porta: falta dizer a parte
+     if(gravar(c=>{c.atual.cur=id}))render();sheet.close();return}
+   sheet.close();if(i)marcar([[id,p?[p]:null]],e.dataset.t)},
+ depois(){const n=db.atual.itens.find(i=>i.id===db.atual.cur).name;
+   if(acao(c=>{const a=c.atual;const i=a.itens.find(x=>x.id===a.cur);i.pulos++;avancar(a)},()=>esc(n)+' ficou para depois'))render()},
+ desfazer(){if(!undo)return;const s=JSON.parse(undo.antes);
+   if(gravar(c=>{c.atual=s.atual;c.hist=s.hist})){soltarDesfazer();if(db.atual)view='fechar';if(!virouDia())render()}},
+ encerrar(){encerrar()},
+ anotar(){abrir(`<form class="stack" id="nota-form"><label>O que ficou de fora?<textarea id="nota-texto" rows="3" maxlength="500" placeholder="Escreva, ou use o microfone do teclado"></textarea></label><button class="go">Anotar e encerrar</button></form><button class="link" data-a="fecharFolha">Voltar</button>`);$('#nota-texto').focus()},
+ fecharFolha(){sheet.close()},
+ novo(){folhaItem()},item(e){folhaItem(e.dataset.id)},
+ ligar(e){if(gravar(c=>{c.lista.find(i=>i.id===e.dataset.id).on=true})){sheet.close();render()}else sheet.close()},
+ desligar(e){if(gravar(c=>{c.lista.find(i=>i.id===e.dataset.id).on=false})){sheet.close();render()}else sheet.close()},
+ subir(e){mover(e.dataset.id,-1)},descer(e){mover(e.dataset.id,1)}
+};
+const UMAVEZ=new Set(['fiz','parte','agora','depois','encerrar','comecar']);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  if(UMAVEZ.has(b.dataset.a)){const t=performance.now();if(t-lastTap<450)return;lastTap=t} // toque duplo não marca o próximo
+  A[b.dataset.a](b);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='voz-form'){const t=$('#voz-texto').value;if(t.trim()){pararMic();ouvido(t)}}
+  if(e.target.id==='nota-form'){const t=$('#nota-texto').value.trim();t?encerrar(t):$('#nota-texto').focus();if(aviso&&sheet.open)sheet.close()}
+  if(e.target.id==='item-form'){
+    const id=e.target.dataset.id,nome=$('#item-nome').value.trim(),ps=[];
+    $('#item-partes').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).forEach(p=>{if(!ps.some(x=>plano(x)===plano(p)))ps.push(p)});
+    if(!nome)return void($('#item-erro').textContent='Escreva um nome para o item.');
+    if(db.lista.some(i=>i.id!==id&&plano(i.name)===plano(nome)))return void($('#item-erro').textContent='Já existe um item com esse nome.');
+    const ok=gravar(c=>{const i=c.lista.find(x=>x.id===id);if(i){i.name=nome;i.parts=ps}
+      else{const n=it('i'+Date.now().toString(36),nome,ps),k=c.lista.findIndex(x=>x.last);c.lista.splice(k<0?c.lista.length:k,0,n)}});
+    sheet.close();if(ok)render();
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='cfg-palavras')gravar(c=>{c.cfg.palavras=e.target.value==='1'})&&render();
+  if(e.target.id==='cfg-vira')gravar(c=>{c.cfg.vira=+e.target.value})&&render();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec){pararMic();sheet.close()}}else virouDia()});
+setInterval(()=>{if(!document.hidden)virouDia()},30000);
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null){db=carregar();soltarDesfazer();if(sheet.open)sheet.close();if(view==='fim')view='inicio';render()}});
+
+db=carregar();
+if(!virouDia()){if(db.atual){view='fechar';try{history.replaceState(null,'');history.pushState({v:'fechar'},'')}catch{}}render()}
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+}
+</script>
+</body>
+</html>
